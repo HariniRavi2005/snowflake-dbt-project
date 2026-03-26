@@ -1,0 +1,22 @@
+name: my_dbt_project
+version: '1.0.0'
+config-version: 2
+
+profile: my_dbt_project
+
+model-paths: ["models"]
+snapshot-paths: ["snapshots"]
+
+models:
+  my_dbt_project:
+    staging:
+      +schema: STAGING
+      +materialized: view
+    marts:
+      +schema: MARTS
+      +materialized: table
+
+snapshots:
+  my_dbt_project:
+    +target_schema: SNAPSHOTS
+    +target_database: DBT_WORKSPACE_DB

@@ -1,0 +1,58 @@
+-- ============================================
+-- STEP 1: Create source database and table
+-- ============================================
+CREATE DATABASE IF NOT EXISTS SOURCE_DB;
+
+CREATE TABLE IF NOT EXISTS SOURCE_DB.PUBLIC.CUSTOMERS (
+    CUSTOMER_ID NUMBER,
+    NAME        VARCHAR,
+    CITY        VARCHAR
+);
+
+INSERT INTO SOURCE_DB.PUBLIC.CUSTOMERS VALUES (1, 'Ravi', 'Chennai');
+INSERT INTO SOURCE_DB.PUBLIC.CUSTOMERS VALUES (2, 'Anu',  'Mumbai');
+
+SELECT * FROM SOURCE_DB.PUBLIC.CUSTOMERS;
+
+-- ============================================
+-- STEP 2: Create dbt workspace database
+-- ============================================
+CREATE DATABASE IF NOT EXISTS DBT_WORKSPACE_DB;
+CREATE SCHEMA IF NOT EXISTS DBT_WORKSPACE_DB.STAGING;
+CREATE SCHEMA IF NOT EXISTS DBT_WORKSPACE_DB.SNAPSHOTS;
+CREATE SCHEMA IF NOT EXISTS DBT_WORKSPACE_DB.MARTS;
+
+-- ============================================
+-- STEP 3: Create role, warehouse, user
+-- ============================================
+CREATE ROLE IF NOT EXISTS DBT_ROLE;
+CREATE WAREHOUSE IF NOT EXISTS DBT_WH
+    WITH WAREHOUSE_SIZE = 'X-SMALL'
+    AUTO_SUSPEND = 60
+    AUTO_RESUME = TRUE;
+
+CREATE USER IF NOT EXISTS DBT_USER
+    PASSWORD = 'StrongPass123!'
+    DEFAULT_ROLE = DBT_ROLE;
+
+GRANT ROLE DBT_ROLE TO USER DBT_USER;
+GRANT USAGE ON WAREHOUSE DBT_WH TO ROLE DBT_ROLE;
+
+-- ============================================
+-- STEP 4: Grant permissions
+-- ============================================
+-- Full access on workspace
+GRANT ALL ON DATABASE DBT_WORKSPACE_DB TO ROLE DBT_ROLE;
+GRANT ALL ON ALL SCHEMAS IN DATABASE DBT_WORKSPACE_DB TO ROLE DBT_ROLE;
+GRANT ALL ON FUTURE SCHEMAS IN DATABASE DBT_WORKSPACE_DB TO ROLE DBT_ROLE;
+GRANT ALL ON FUTURE TABLES IN DATABASE DBT_WORKSPACE_DB TO ROLE DBT_ROLE;
+
+-- Read-only on source
+GRANT USAGE ON DATABASE SOURCE_DB TO ROLE DBT_ROLE;
+GRANT USAGE ON SCHEMA SOURCE_DB.PUBLIC TO ROLE DBT_ROLE;
+GRANT SELECT ON TABLE SOURCE_DB.PUBLIC.CUSTOMERS TO ROLE DBT_ROLE;
+
+-- ============================================
+-- STEP 5: After running dbt snapshot, verify
+-- ============================================
+-- SELECT * FROM DBT_WORKSPACE_DB.SNAPSHOTS.CUSTOMERS_SNAPSHOT;
