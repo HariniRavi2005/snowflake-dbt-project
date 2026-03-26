@@ -1,0 +1,13 @@
+my_dbt_project:
+  target: dev
+  outputs:
+    dev:
+      type: snowflake
+      account: uqsylbe-qv38472       # from your URL: app.snowflake.com/uqsylbe/qv38472
+      user: GOWTHAM
+      password: DataPattern_123
+      role: ACCOUNTADMIN
+      warehouse: COMPUTE_WH
+      database: DBT_WORKSPACE_DB
+      schema: SNAPSHOTS
+      threads: 4
